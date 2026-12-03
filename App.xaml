@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="HockeyMarket.App">
+    <Application.Resources>
+        <ResourceDictionary>
+            <Color x:Key="Navy">#101D33</Color>
+            <Color x:Key="Ice">#EAF4FF</Color>
+            <Color x:Key="Blue">#2478D4</Color>
+            <Color x:Key="Muted">#718096</Color>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
