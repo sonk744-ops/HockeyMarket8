@@ -84,7 +84,7 @@ public class AuthPage : ContentPage
                     new Label { Text = "Тестовые учётные записи",
                         FontSize = 11, FontAttributes = FontAttributes.Bold,
                         TextColor = Color.FromArgb("#2478D4") },
-                    new Label { Text = "Администратор: admin / Admin123!\\nМенеджер: manager / Manager123!\\nПокупатель: buyer / Buyer123!",
+                    new Label { Text = "Администратор: admin / Admin123!\\nМенеджер: meneger / Manager123!\\nПокупатель: user / Buyer123!",
                         FontSize = 12, TextColor = Color.FromArgb("#43536A"),
                         LineBreakMode = LineBreakMode.WordWrap }
                 }

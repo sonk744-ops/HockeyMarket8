@@ -33,8 +33,16 @@ public class CartPage : BasePage
                 new Label { Text=item.Quantity.ToString(), VerticalTextAlignment=TextAlignment.Center, TextColor=Navy },
                 new Button { Text="+", WidthRequest=35, HeightRequest=35, Padding=0, BackgroundColor=Ice, TextColor=Blue }
             }};
-            ((Button)qty.Children[0]).Clicked += async (_,_) => { await Db.UpdateCartQuantityAsync(item,-1); await LoadAsync(); };
-            ((Button)qty.Children[2]).Clicked += async (_,_) => { await Db.UpdateCartQuantityAsync(item,1); await LoadAsync(); };
+            ((Button)qty.Children[0]).Clicked += async (_,_) =>
+            {
+                try { await Db.UpdateCartQuantityAsync(item, -1); await LoadAsync(); }
+                catch (Exception ex) { await DisplayAlert("Корзина", ex.Message, "OK"); }
+            };
+            ((Button)qty.Children[2]).Clicked += async (_,_) =>
+            {
+                try { await Db.UpdateCartQuantityAsync(item, 1); await LoadAsync(); }
+                catch (Exception ex) { await DisplayAlert("Корзина", ex.Message, "OK"); }
+            };
             row.Add(qty,1,0);
             row.Add(new Label { Text=$"{item.Total:N0} ₽", TextColor=Blue, FontAttributes=FontAttributes.Bold, VerticalTextAlignment=TextAlignment.Center },2,0);
             _items.Children.Add(Card(row));

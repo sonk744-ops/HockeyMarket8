@@ -59,9 +59,9 @@ public class DatabaseService
         {
             new User { FullName = "Администратор HockeyMarket", Email = "admin",
                 Phone = "", Role = "Администратор", PasswordHash = HashPassword("Admin123!") },
-            new User { FullName = "Менеджер HockeyMarket", Email = "manager",
+            new User { FullName = "Менеджер HockeyMarket", Email = "meneger",
                 Phone = "", Role = "Менеджер", PasswordHash = HashPassword("Manager123!") },
-            new User { FullName = "Покупатель HockeyMarket", Email = "buyer",
+            new User { FullName = "Покупатель HockeyMarket", Email = "user",
                 Phone = "", Role = "Покупатель", PasswordHash = HashPassword("Buyer123!") }
         };
 
@@ -209,6 +209,14 @@ public class DatabaseService
     public async Task UpdateCartQuantityAsync(CartItem item, int delta)
     {
         await InitAsync();
+        if (delta > 0)
+        {
+            var product = await GetProductAsync(item.ProductId);
+            var sameProductItems = await _db!.Table<CartItem>().Where(x => x.ProductId == item.ProductId).ToListAsync();
+            var currentQuantity = sameProductItems.Sum(x => x.Quantity);
+            if (product is null || currentQuantity >= product.Stock)
+                throw new InvalidOperationException("Достигнуто максимальное количество товара на складе.");
+        }
         item.Quantity += delta;
         if (item.Quantity <= 0) await _db!.DeleteAsync(item);
         else await _db!.UpdateAsync(item);

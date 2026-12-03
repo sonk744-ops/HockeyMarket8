@@ -61,7 +61,15 @@ public class CatalogPage : BasePage
                 new Label { Text = p.Stock <= 0 ? "Нет в наличии" : p.Stock <= 3 ? $"Осталось мало · {p.Stock} шт." : $"В наличии · {p.Stock} шт.", FontSize = 11, TextColor = p.Stock <= 3 ? Colors.Red : Color.FromArgb("#218653"), FontAttributes = p.Stock <= 3 ? FontAttributes.Bold : FontAttributes.None }
             }};
             var fav = new Button { Text = await Db.IsFavoriteAsync(p.Id) ? "♥" : "♡", WidthRequest = 38, HeightRequest = 38, Padding = 0, CornerRadius = 13, BackgroundColor = Ice, TextColor = Blue, FontSize = 19, VerticalOptions = LayoutOptions.Start };
-            fav.Clicked += async (_, _) => { await Db.ToggleFavoriteAsync(p.Id); fav.Text = await Db.IsFavoriteAsync(p.Id) ? "♥" : "♡"; };
+            fav.Clicked += async (_, _) =>
+            {
+                try
+                {
+                    await Db.ToggleFavoriteAsync(p.Id);
+                    fav.Text = await Db.IsFavoriteAsync(p.Id) ? "♥" : "♡";
+                }
+                catch (Exception ex) { await DisplayAlert("Избранное", ex.Message, "OK"); }
+            };
             var row = new Grid { ColumnDefinitions = { new ColumnDefinition(GridLength.Auto), new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto) }, ColumnSpacing = 11 };
             row.Add(photo, 0, 0); row.Add(details, 1, 0); row.Add(fav, 2, 0);
             var card = new Border { BackgroundColor = Colors.White, Stroke = Color.FromArgb("#E5ECF5"), StrokeShape = new RoundRectangle { CornerRadius = 20 }, Padding = 10, Content = row };

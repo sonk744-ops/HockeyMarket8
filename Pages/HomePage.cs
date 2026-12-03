@@ -20,7 +20,7 @@ public class HomePage : BasePage
         content.Children.Add(top);
 
         var banner = new Grid { HeightRequest = 230 };
-        banner.Add(new Image { Source = ImageSource.FromUri(new Uri("https://commons.wikimedia.org/wiki/Special:FilePath/Hockey%20equipment%20(5125694329).jpg?width=1200")), Aspect = Aspect.AspectFill, Opacity = 0.48 });
+        banner.Add(new Image { Source = ImageSource.FromUri(new Uri("https://www.mensjournal.com/.image/MTk2MTM2NDM2NzUxODY5NDQ1/hockey.jpg?ar=16-9&io=1&profile=w2560")), Aspect = Aspect.AspectFill, Opacity = 0.48 });
         banner.Add(new BoxView { Color = Color.FromArgb("#101D33"), Opacity = 0.78 });
         banner.Add(new VerticalStackLayout { Padding = 20, Spacing = 10, VerticalOptions = LayoutOptions.Center, Children = {
             new Label { Text = "СЕЗОН НА ЛЬДУ", FontSize = 11, CharacterSpacing = 2, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#9CCBFF") },

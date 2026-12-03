@@ -33,7 +33,11 @@ public class FavoritesPage : BasePage
                 new Label { Text = product.DiscountApplied ? $"{product.EffectivePrice:N0} ₽  ·  −25%" : $"{product.Price:N0} ₽", TextColor = product.DiscountApplied ? Color.FromArgb("#C53030") : Blue, FontAttributes = FontAttributes.Bold }
             }}, 1, 0);
             var remove = new Button { Text = "♥", WidthRequest = 42, HeightRequest = 42, BackgroundColor = Ice, TextColor = Blue, CornerRadius = 12 };
-            remove.Clicked += async (_, _) => { await Db.ToggleFavoriteAsync(product.Id); await LoadAsync(); };
+            remove.Clicked += async (_, _) =>
+            {
+                try { await Db.ToggleFavoriteAsync(product.Id); await LoadAsync(); }
+                catch (Exception ex) { await DisplayAlert("Избранное", ex.Message, "OK"); }
+            };
             row.Add(remove, 2, 0);
             var card = new Border { BackgroundColor = Colors.White, Stroke = Color.FromArgb("#E5ECF5"), StrokeShape = new RoundRectangle { CornerRadius = 18 }, Padding = 10, Content = row };
             var tap = new TapGestureRecognizer();
