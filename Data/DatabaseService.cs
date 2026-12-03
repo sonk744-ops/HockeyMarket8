@@ -23,6 +23,11 @@ public class DatabaseService
             await _db.CreateTableAsync<Order>();
             await _db.CreateTableAsync<OrderItem>();
             await _db.CreateTableAsync<User>();
+            // Миграция для уже установленной версии приложения: добавляем колонку роли,
+            // если база была создана старой версией.
+            try { await _db.ExecuteAsync("ALTER TABLE Users ADD COLUMN Role TEXT NOT NULL DEFAULT 'Покупатель'"); }
+            catch { /* Колонка уже существует — это нормально. */ }
+
             if (await _db.Table<Product>().CountAsync() == 0)
                 await SeedAsync();
             else
@@ -38,8 +43,47 @@ public class DatabaseService
                     }
                 }
             }
+
+            await EnsureDemoUsersAsync();
         }
         finally { _initLock.Release(); }
+    }
+
+    private static string HashPassword(string password) =>
+        Convert.ToBase64String(System.Security.Cryptography.SHA256.HashData(
+            System.Text.Encoding.UTF8.GetBytes(password)));
+
+    private async Task EnsureDemoUsersAsync()
+    {
+        var demoUsers = new[]
+        {
+            new User { FullName = "Администратор HockeyMarket", Email = "admin",
+                Phone = "", Role = "Администратор", PasswordHash = HashPassword("Admin123!") },
+            new User { FullName = "Менеджер HockeyMarket", Email = "manager",
+                Phone = "", Role = "Менеджер", PasswordHash = HashPassword("Manager123!") },
+            new User { FullName = "Покупатель HockeyMarket", Email = "buyer",
+                Phone = "", Role = "Покупатель", PasswordHash = HashPassword("Buyer123!") }
+        };
+
+        foreach (var demo in demoUsers)
+        {
+            var existing = await _db!.Table<User>().Where(u => u.Email == demo.Email).FirstOrDefaultAsync();
+            if (existing is null)
+                await _db.InsertAsync(demo);
+            else if (string.IsNullOrWhiteSpace(existing.Role))
+            {
+                existing.Role = demo.Role;
+                await _db.UpdateAsync(existing);
+            }
+        }
+
+        // У старых зарегистрированных пользователей роль по умолчанию — покупатель.
+        var allUsers = await _db!.Table<User>().ToListAsync();
+        foreach (var user in allUsers.Where(u => string.IsNullOrWhiteSpace(u.Role)))
+        {
+            user.Role = "Покупатель";
+            await _db.UpdateAsync(user);
+        }
     }
 
     // По методичке: скидка 25% действует на товары, по которым не было заказов в предыдущем календарном месяце.
@@ -228,19 +272,11 @@ public class DatabaseService
         return await _db!.Table<Order>().OrderByDescending(o => o.CreatedAt).ToListAsync();
     }
 
-    public async Task<User?> RegisterAsync(string name, string email, string password, string phone)
+    public async Task<User?> LoginAsync(string login, string password)
     {
         await InitAsync();
-        if (await _db!.Table<User>().Where(u => u.Email == email).FirstOrDefaultAsync() is not null) return null;
-        var user = new User { FullName=name, Email=email, Phone=phone, PasswordHash=Convert.ToBase64String(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(password))) };
-        await _db.InsertAsync(user);
-        return user;
-    }
-
-    public async Task<User?> LoginAsync(string email, string password)
-    {
-        await InitAsync();
-        var hash = Convert.ToBase64String(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(password)));
-        return await _db!.Table<User>().Where(u => u.Email == email && u.PasswordHash == hash).FirstOrDefaultAsync();
+        login = login.Trim();
+        var hash = HashPassword(password);
+        return await _db!.Table<User>().Where(u => u.Email == login && u.PasswordHash == hash).FirstOrDefaultAsync();
     }
 }
